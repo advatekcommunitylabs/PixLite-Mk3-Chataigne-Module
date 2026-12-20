@@ -2,7 +2,7 @@
   "name": "PixLite Mk3",
   "type": "WebSocket Client",
   "path": "Hardware",
-  "version": "0.0.9",
+  "version": "1.0.0",
   "description": "Control PixLite Mk3 SHOWTime scenes and playlists and read controller status, temperature and CPU usage.",
   "hasInput": true,
   "hasOutput": true,
