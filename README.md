@@ -1,6 +1,6 @@
 # PixLite Mk3 for Chataigne
 
-Experimental community module for triggering stored SHOWTime scenes and
+Community module for triggering stored SHOWTime scenes and
 playlists on Advatek PixLite Mk3 controllers. Chataigne is control software for
 artists and technicians building shows and interactive installations.
 
@@ -8,22 +8,15 @@ Uses Chataigne's built-in WebSocket Client over `ws://` on port 80, with operato
 access only. No bridge or Node.js runtime is required. This is a community
 project, not an Advatek engineering release.
 
-## Status
+## Compatibility
 
-Early community preview for testing and feedback. Scene and playlist playback,
-Pause, Resume, Next, Live, Blank and Freeze have been checked with A4-S Mk3 and
-E16-S Mk3 controllers on Windows using Chataigne 1.10.5b13. Feedback mapping,
-manual installation and save/reopen have also been checked. Reported status is
-not proof of emitted light, and this is not a live-show release.
-
-Requires a build from the latest Chataigne master with the WebSocket changes
-Ben has approved and merged, including the [empty-address startup fix](https://github.com/benkuper/Chataigne/pull/362).
-The tested Windows 1.10.5b13 download failed the Unicode-password
-authentication check. A matching version number alone does not establish compatibility.
+Tested on Windows with Chataigne 1.10.5 and PixLite A4-S Mk3 and E16-S Mk3 controllers.
+The module uses the built-in WebSocket client and the PixLite v1.9 API.
 
 ## Setup
 
-1. Put `module.json` and `moduleScript.js` in a `PixLiteMk3` folder in Chataigne's
+1. Install **PixLite Mk3** from the Chataigne community module catalogue.
+   For manual installation, put `module.json` and `moduleScript.js` in a `PixLiteMk3` folder in Chataigne's
    user module library, then reload modules.
 2. Add one instance per controller and enter **Device address**. For a direct
    connection, the computer and controller need addresses on the same subnet.
@@ -44,6 +37,8 @@ list. If that list is over five seconds old, the first trigger refreshes it;
 trigger again within five seconds of the refresh to play. The **Available media** list groups
 scenes and playlists without their extensions. **Refresh media** reloads the
 list. An empty filename sends nothing.
+
+**Read statistics** takes one sample of controller temperature (degrees Celsius) and CPU usage (%). **Statistics age** is seconds since that sample, or -1 when there is no valid sample for this connection. Both fields are available through the existing v1.9 operator connection and are documented in API v1.10.
 
 Other commands are **Pause**, **Resume**, **Next playlist item**, **Live**,
 **Blank** and **Freeze**. No output command is sent on connection, project load

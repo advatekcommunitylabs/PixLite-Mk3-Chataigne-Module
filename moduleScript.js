@@ -19,6 +19,7 @@ var unknownWrite = false;
 var pending = null;
 var nextId = 0;
 var nextSendAt = 0;
+var statisticsAt = -1;
 var statusAt = -1;
 var understoodMode = false;
 var needStatus = false;
@@ -89,6 +90,7 @@ function fail(message) {
     value("statusAge", -1);
     value("ready", false);
     value("connection", unknownWrite ? "Outcome unknown; reconcile device" : message);
+    clearStatistics();
     closeConnection();
 }
 function init() {
@@ -134,6 +136,7 @@ function init() {
     value("playlistItem", -1);
     value("statusAge", -1);
     value("availableMedia", "");
+    clearStatistics();
     script.setUpdateRate(20);
 }
 function validAddress(address) {
@@ -195,8 +198,19 @@ function verifyConnection() {
     var hash = passwordHash(password);
     password = "";
     if (hash === "") return rejectCommand("Authentication helper failed");
+    // A new path starts the client. Toggling it too would open a second socket.
+    var path = address + ":80/v1.9?user=oper&auth=" + hash;
+    var restart = local.parameters.serverPath.get() === path;
+    if (restart && connected && sessionMatches()) {
+        verified = false;
+        statusAt = -1;
+        mediaAt = -1;
+        clearStatistics();
+        value("connection", "Verifying");
+        return send("version", {}, false);
+    }
     changingTransport = true;
-    local.enabled.set(false);
+    if (restart) local.enabled.set(false);
     local.parameters.serverPath.setAttribute("readOnly", true);
     local.parameters.useSecureConnection.set(false);
     connected = false;
@@ -209,10 +223,11 @@ function verifyConnection() {
     needMedia = false;
     value("ready", false);
     value("availableMedia", "");
+    clearStatistics();
     sessionAddress = address;
     sessionVariable = variable;
-    sessionPath = address + ":80/v1.9?user=oper&auth=" + hash;
-    local.parameters.serverPath.set(sessionPath);
+    sessionPath = path;
+    if (!restart) local.parameters.serverPath.set(sessionPath);
     hash = "";
     incoming = [];
     incomingChars = 0;
@@ -221,7 +236,7 @@ function verifyConnection() {
     settingsChanged = false;
     armed = true;
     connectingAt = now();
-    local.enabled.set(true);
+    if (restart) local.enabled.set(true);
     changingTransport = false;
     value("connection", "Connecting");
     return true;
@@ -343,6 +358,8 @@ function processMessage(text) {
             value("lastCommand", "Rejected: " + describeError(data.err));
             statusAt = -1;
             needStatus = true;
+        } else if (current.req === "statisticRead") {
+            value("connection", "Statistics rejected: " + describeError(data.err));
         } else { fail("API read rejected"); return; }
     } else {
         if (current.req === "version") {
@@ -352,6 +369,14 @@ function processMessage(text) {
             needMedia = true;
         } else if (current.req === "statusRead") {
             if (!object(data.result) || !acceptStatus(data.result.status)) { fail("Invalid status"); return; }
+        } else if (current.req === "statisticRead") {
+            var dev = object(data.result) && object(data.result.statistic) ? data.result.statistic.dev : null;
+            if (!object(dev) || !object(dev.temp) || !numeric(dev.temp.current) || !numeric(dev.cpu) || dev.cpu < 0 || dev.cpu > 100) {
+                fail("Invalid device statistics"); return;
+            }
+            value("controllerTemperature", dev.temp.current);
+            value("cpuUsage", dev.cpu);
+            statisticsAt = now();
         } else if (current.req === "fileList") {
             if (!acceptMedia(data.result)) { fail("Invalid media list"); return; }
         } else if (current.write) {
@@ -418,15 +443,28 @@ function selectLive(fade) { return validFade(fade) ? send("modeLive", {fadeMs: f
 function outputMode(op, fade) { return validFade(fade) ? send("modePlayback", {op: op, durMs: 0, fadeMs: fade}, true) : rejectCommand("Invalid fade"); }
 function selectBlank(fade) { return outputMode("Blank", fade); }
 function selectFreeze(fade) { return outputMode("Freeze", fade); }
+function clearStatistics() {
+    statisticsAt = -1;
+    value("statisticsAge", -1);
+}
+function readStatistics() {
+    if (!verified) return rejectCommand("Verify connection first");
+    if (!send("statisticRead", {path: ["dev.temp.current", "dev.cpu"]}, false)) return false;
+    clearStatistics();
+    return true;
+}
 function refreshStatus() { if (!verified) return rejectCommand("Verify connection first"); needStatus = true; return true; }
 function refreshMedia() { if (!verified) return rejectCommand("Verify connection first"); needMedia = true; return true; }
 function moduleParameterChanged(param) {
     if (changingTransport || !armed) return;
+    // Chataigne can report our own path change after Verify returns.
+    if (connectingAt >= 0 && param.is(local.parameters.serverPath) && param.get() === sessionPath) return;
     if (param.is(local.parameters.connected) && !isTrue(local.parameters.connected.get())) sawDisconnect = true;
     if (param.is(local.parameters.deviceAddress) || param.is(local.parameters.operatorPasswordVariable) ||
         param.is(local.parameters.serverPath) || param.is(local.parameters.useSecureConnection)) settingsChanged = true;
 }
 function update(deltaTime) {
+    if (changingTransport) return;
     if (!enabled()) { if (armed || pending !== null) fail("Module disabled"); return; }
     if (!checkClock()) return;
     if (armed && (sawDisconnect || settingsChanged ||
@@ -448,6 +486,7 @@ function update(deltaTime) {
         processMessage(messages[i]);
         if (!armed || faulted) return;
     }
+    if (statisticsAt >= 0) value("statisticsAge", Math.max(0, now() - statisticsAt));
     value("statusAge", statusAt < 0 ? -1 : Math.max(0, now() - statusAt));
     value("ready", ready());
     if (!connected || !verified || faulted || pending !== null || now() < nextSendAt) return;

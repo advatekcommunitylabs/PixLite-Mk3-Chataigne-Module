@@ -2,8 +2,8 @@
   "name": "PixLite Mk3",
   "type": "WebSocket Client",
   "path": "Hardware",
-  "version": "0.0.8",
-  "description": "Draft PixLite Mk3 scene and playlist control using the built-in WebSocket Client.",
+  "version": "0.0.9",
+  "description": "Control PixLite Mk3 SHOWTime scenes and playlists and read controller status, temperature and CPU usage.",
   "hasInput": true,
   "hasOutput": true,
   "hideDefaultCommands": true,
@@ -99,6 +99,21 @@
       "default": "",
       "readOnly": true,
       "multiline": true
+    },
+    "Controller temperature": {
+      "type": "Float",
+      "default": 0,
+      "readOnly": true
+    },
+    "CPU usage": {
+      "type": "Float",
+      "default": 0,
+      "readOnly": true
+    },
+    "Statistics age": {
+      "type": "Float",
+      "default": -1,
+      "readOnly": true
     }
   },
   "scripts": [
@@ -209,6 +224,9 @@
           "default": 0
         }
       }
+    },
+    "Read statistics": {
+      "callback": "readStatistics"
     }
   },
   "url": "https://github.com/JamesAdvatek/PixLite-Mk3-Chataigne",
