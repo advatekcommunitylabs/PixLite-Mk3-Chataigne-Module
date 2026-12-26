@@ -1,16 +1,16 @@
 # ![PixLite Mk3 for Chataigne](https://raw.githubusercontent.com/advatekcommunitylabs/PixLite-Mk3-Chataigne-Module/8a926309e3183576ff61dd60d53d632f44992370/docs/pixlite-chataigne.svg)
 
-Use a button or timeline cue in [Chataigne](https://benjamin.kuperberg.fr/chataigne/en) to play a SHOWTime scene or playlist stored on your Advatek PixLite® Mk3. Playback status tells you which file is running.
+**PixLite Mk3 is built into [Chataigne 1.10.6](https://benjamin.kuperberg.fr/chataigne/en).** For new projects, choose **Hardware > PixLite Mk3 (Native)**. There’s nothing extra to install.
 
-**[Install](#install-the-module)** · [Try a cue](#try-a-cue) · [Troubleshooting](#troubleshooting) · [Discuss](https://discord.com/channels/697400442027769998/1565677428406358088)
+If your project already uses the community module, keep it installed. The download is still available for older projects.
 
-## Install the module
+## Existing projects
 
 You’ll need a **PixLite A4-S Mk3** or **PixLite E16-S Mk3** with operator access enabled. The module uses Chataigne’s built-in WebSocket Client. Version 1.0.0 was tested on Windows with Chataigne 1.10.5 and the PixLite v1.9 API.
 
 **Before you start**, connect the computer and controller to a trusted LAN. If your controller requires an operator password, set the `PIXLITE_OPERATOR_PASSWORD` environment variable on your computer before opening Chataigne. Restart Chataigne if it’s already running.
 
-1. In Chataigne’s module menu, choose **Get more modules...** and install **PixLite Mk3**.
+1. If the module is missing, open **Get more modules...** and install **PixLite Mk3**.
 2. Add **Hardware → PixLite Mk3** to your project. Use one instance per controller.
 3. Enter the controller’s IPv4 address in **Device address** without a protocol or port. **Operator password variable** takes the variable’s name. Never enter your password there.
 4. Run **Verify connection**. Wait for **Ready** and check **Available media** for your scenes and playlists.
@@ -65,6 +65,6 @@ The module listens for status changes and requests an update after two seconds w
 
 ## Community
 
-This is an [Advatek Community Labs](https://www.advateklighting.com/advatek-community-labs) project maintained by the community. For help, [join the Chataigne discussion](https://discord.com/channels/697400442027769998/1565677428406358088) or [report an issue](https://github.com/advatekcommunitylabs/PixLite-Mk3-Chataigne-Module/issues). Include your Chataigne version, controller model, firmware version and the message under **Connection**. Leave out passwords and authenticated URLs.
+For help with the built-in module, [join the Chataigne discussion](https://discord.com/channels/697400442027769998/1565677428406358088) or [report a problem in Chataigne](https://github.com/benkuper/Chataigne/issues). Include your Chataigne version, controller model, firmware version and the message under **Connection**. Leave out passwords and authenticated URLs.
 
 [MIT licence](LICENSE) · [Artwork credits](https://github.com/advatekcommunitylabs/PixLite-Mk3-Chataigne-Module/tree/8a926309e3183576ff61dd60d53d632f44992370/docs)
