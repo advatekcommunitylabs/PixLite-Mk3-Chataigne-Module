@@ -2,7 +2,7 @@
 
 **PixLite Mk3 is built into [Chataigne 1.10.6](https://benjamin.kuperberg.fr/chataigne/en).** For new projects, choose **Hardware > PixLite Mk3 (Native)**. There’s nothing extra to install.
 
-If your project already uses the community module, keep it installed. The download is still available for older projects.
+If your project already uses the community module, keep it installed. The native and community modules are separate entries. The [community catalogue no longer lists PixLite Mk3](https://github.com/benkuper/Chataigne-community-modules/pull/60).
 
 ## Existing projects
 
@@ -10,15 +10,13 @@ You’ll need a **PixLite A4-S Mk3** or **PixLite E16-S Mk3** with operator acce
 
 **Before you start**, connect the computer and controller to a trusted LAN. If your controller requires an operator password, set the `PIXLITE_OPERATOR_PASSWORD` environment variable on your computer before opening Chataigne. Restart Chataigne if it’s already running.
 
-1. If the module is missing, open **Get more modules...** and install **PixLite Mk3**.
-2. Add **Hardware → PixLite Mk3** to your project. Use one instance per controller.
+1. **Only if the community module is missing**, [download the legacy ZIP](https://github.com/advatekcommunitylabs/PixLite-Mk3-Chataigne-Module/archive/refs/heads/main.zip). Extract `module.json` and `moduleScript.js` together into `Documents/Chataigne/modules/PixLiteMk3/`. Restart Chataigne, then reopen the project.
+2. Use the existing **PixLite Mk3** instance. If you need to add one in an older project, choose **Hardware > PixLite Mk3**. Use one instance per controller.
 3. Enter the controller’s IPv4 address in **Device address** without a protocol or port. **Operator password variable** takes the variable’s name. Never enter your password there.
 4. Run **Verify connection**. Wait for **Ready** and check **Available media** for your scenes and playlists.
 
 <details>
-<summary>Manual installation and network setup</summary>
-
-[Download the module ZIP](https://github.com/advatekcommunitylabs/PixLite-Mk3-Chataigne-Module/archive/refs/heads/main.zip). Copy `module.json` and `moduleScript.js` together into a folder named `PixLiteMk3` under `Documents/Chataigne/modules/`. Reload the modules, then continue from step 2. Keep only one installed copy.
+<summary>Network setup and passwords</summary>
 
 Use a trusted local network. For a direct connection, put the computer and controller on the same subnet. The module uses plain WebSocket (`ws://`) on port 80, so the authentication hash travels unencrypted. It uses operator access only.
 
